@@ -1,0 +1,82 @@
+# 基于pytest的Web自动化测试框架
+
+## 项目简介
+
+本项目是一个用于自动化测试的框架，覆盖该站点的登录、注册等核心流程，采用 Page Object 模式组织页面对象，通过 fixture 统一管理浏览器生命周期，并集成 Allure 生成可视化报告。
+
+## 项目特点
+
+- **Page Object分层：** `BasePage` 提供通用操作，`LoginPage/RegisterPage` 提供业务语义
+- **生命周期管理：** `conftest.py` 的 driver fixture 用 `yield` 统一创建与关闭浏览器
+- **数据驱动：** `pytest.mark.parametrize` 覆盖多组登录数据
+- **报告集成：** Allure 报告，用例执行后自动生成
+
+## 测试环境
+
+- 操作系统：Windows 11
+- 被测试环境：https://practicesoftwaretesting.com/
+
+## 技术栈
+
+| 库| 版本       |
+|---|---|
+| Python | 3.14.10|
+| pytest | 9.2.0|
+| selenium | 4.54.0|
+| allure-pytest | 2.16.2|
+| webdriver-manager | 4.1.2|
+| requests | 2.34.2|
+
+## 目录结构
+
+```text
+test_framework/
+├── tests/
+│   ├── conftest.py
+│   ├── web/
+│   │   └── pages/
+│   └── api/
+├── main.py
+├── pytest.ini
+└── requirements.txt
+```
+
+## 环境准备
+
+```
+pip install -r requirements.txt
+```
+
+## 运行方式
+
+- 一键执行（跑用例+生成报告+浏览器自动打开报告）：
+```
+python main.py
+```
+
+- 只跑某一个文件：
+```
+python -m pytest tests/web/test_login.py -v
+```
+
+## 查看报告
+
+报告生成在 report/ 目录。allure 是单页应用，不能双击 index.html， 需要通过 HTTP 服务访问：
+```
+python serve_report.py
+```
+
+## 已覆盖场景
+
+| 模块 | 用例数 | 说明  |
+|---|---|---|
+| Web 登录 | 6 |  正向：登录成功跳转并校验用户名显示<br/>逆向：错误凭证、邮箱必填、密码必填 |
+| Web注册      | 2 |  注册流程校验                       |
+| 接口         | 1   |  技术验证示例                       |
+
+## 待办
+
+- [ ] 接口自动化：替换示例接口为真实业务接口
+- [ ] 测试数据管理：fixture动态生成唯一账号
+- [ ] 失败自动截图、日志落盘
+- [ ] CI定时执行
