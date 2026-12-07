@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# pytest 缓存
+.pytest_cache/
+
+# allure 生成物
+allure-results/
+report/
+
+# IDE
+.idea/
+
+# 工具目录
+.awb/
