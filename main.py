@@ -38,7 +38,7 @@ def run_test():
     code = pytest.main([
         'tests/web/test_login.py',
         '-v',   #每条用例都打印名字和结果
-        '-m', 'negative',
+        # '-m', 'negative',
         f'--alluredir={Result_DIR}',    #把原始结果写成json，存进allure-results
         '--clean-alluredir',    #跑之前先清空，防止上次的旧数据混进这次报告
     ])
