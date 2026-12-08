@@ -7,12 +7,12 @@ def test_sele(driver):
     assert 'Toolshop' in driver.title
 
 #登录成功封装版
-def test_loginsuccess(driver):
+def test_loginsuccess(account, driver):
     loginpage = LoginPage(driver)
     loginpage.open("https://practicesoftwaretesting.com/account")
     driver.implicitly_wait(10)  #隐式等待，最多等10s  之后所有 find_element 操作，如果元素没立刻找到，最多等 10 秒，找到了就马上继续。
-    loginpage.send_email('jonizhu67@gmail.com')
-    loginpage.send_pass('v9T#mQ2!zR4')
+    loginpage.send_email(account['email'])
+    loginpage.send_pass(account['password'])
     loginpage.login()
     #使用显式等待
     loginpage.wait_for_loginsuccess()
