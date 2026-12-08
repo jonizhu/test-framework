@@ -2,7 +2,7 @@
 
 ## 项目简介
 
-本项目是一个用于自动化测试的框架，覆盖该站点的登录、注册等核心流程，采用 Page Object 模式组织页面对象，通过 fixture 统一管理浏览器生命周期，并集成 Allure 生成可视化报告。
+本项目是一个 Web 自动化测试框架，针对 https://practicesoftwaretesting.com/ 覆盖登录、注册等核心流程，采用 Page Object 模式组织页面对象，通过 fixture 统一管理浏览器生命周期，并集成 Allure 生成可视化报告。
 
 ## 项目特点
 
@@ -10,6 +10,7 @@
 - **生命周期管理：** `conftest.py` 的 driver fixture 用 `yield` 统一创建与关闭浏览器
 - **数据驱动：** `pytest.mark.parametrize` 覆盖多组登录数据
 - **报告集成：** Allure 报告，用例执行后自动生成
+- **失败自动截图与日志体系：** 用例失败自动截图并附加至 Allure 报告；操作日志落盘、按用例分隔、敏感字段脱敏
 
 ## 测试环境
 
@@ -32,13 +33,26 @@
 ```text
 test_framework/
 ├── tests/
-│   ├── conftest.py
+│   ├── conftest.py          # 全局 fixture 与 pytest 钩子
 │   ├── web/
-│   │   └── pages/
+│   │   ├── pages/           # Page Object
+│   │   │   ├── base_page.py
+│   │   │   ├── login_page.py
+│   │   │   └── register_page.py
+│   │   ├── test_login.py
+│   │   └── test_register.py
 │   └── api/
-├── main.py
-├── pytest.ini
-└── requirements.txt
+│       └── test_login_api.py
+├── allure-results/          # Allure 原始结果（生成物）
+├── logs/                    # 运行日志（生成物）
+├── report/                  # Allure HTML 报告（生成物）
+├── screenshots/             # 失败截图（生成物）
+├── main.py                  # 一键执行：跑用例 + 生成报告 + 打开报告
+├── serve_report.py          # 本地 HTTP 服务查看报告
+├── pytest.ini               # pytest 与日志配置
+├── requirements.txt
+├── README.md
+└── .gitignore
 ```
 
 ## 环境准备
@@ -66,17 +80,23 @@ python -m pytest tests/web/test_login.py -v
 python serve_report.py
 ```
 
+## 查看日志
+
+- 日志位置：logs/pytest.log
+- 每次运行覆盖上一次
+- 密码等敏感字段以 *** 形式输出
+
 ## 已覆盖场景
 
-| 模块 | 用例数 | 说明  |
+| 模块 | 用例数 | 说明 |
 |---|---|---|
-| Web 登录 | 6 |  正向：登录成功跳转并校验用户名显示<br/>逆向：错误凭证、邮箱必填、密码必填 |
-| Web注册      | 2 |  注册流程校验                       |
-| 接口         | 1   |  技术验证示例                       |
+| Web 登录 | 6 | 正向：登录成功跳转并校验用户名显示<br/>逆向：错误凭证、邮箱必填、密码必填 |
+| Web 注册 | 2 | 注册流程校验 |
+| 接口 | 1 | 技术验证示例 |
 
 ## 待办
 
+- [ ] 配置分离：base_url、测试账号、Allure 路径抽取到配置文件
+- [ ] 参数化用例增加 id，避免密码出现在用例名与报告中
 - [ ] 接口自动化：替换示例接口为真实业务接口
-- [ ] 测试数据管理：fixture动态生成唯一账号
-- [ ] 失败自动截图、日志落盘
-- [ ] CI定时执行
+- [ ] CI 定时执行
