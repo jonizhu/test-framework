@@ -18,7 +18,7 @@ class LoginPage(BasePage):
         self.type(self.sele_email, email)
 
     def send_pass(self, password):
-        self.type(self.sele_password, password)
+        self.type(self.sele_password, password, sensitive=True)
 
     def login(self):
         self.click(self.sele_login_btn)

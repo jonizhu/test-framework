@@ -32,7 +32,7 @@ class BasePage:
         self.driver.find_element(*locator).click()
         logger.info(f'点击元素{locator}')
 
-    def type(self, locator, text):
+    def type(self, locator, text, sensitive=False):
         self.driver.find_element(*locator).send_keys(text)
-        logger.info(f'在往元素{locator}输入{text}')
-
+        shown = f'***（{len(str(text))} 位）' if sensitive else text
+        logger.info(f'在往元素{locator}输入{shown}')

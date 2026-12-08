@@ -52,7 +52,7 @@ class RegisterPage(BasePage):
         self.type(self.sele_email,email)
 
     def input_password(self,password):
-        self.type(self.sele_password,password)
+        self.type(self.sele_password,password, sensitive=True)
 
     def click_register(self):
         self.click(self.sele_register)
