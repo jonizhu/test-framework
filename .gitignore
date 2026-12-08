@@ -14,3 +14,9 @@ report/
 
 # 工具目录
 .awb/
+
+#笔记
+notes/
+
+#执行用例失败截图
+screenshots/
