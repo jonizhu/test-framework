@@ -4,7 +4,7 @@ from pages.login_page import LoginPage
 
 def test_sele(driver):
     driver.get('https://practicesoftwaretesting.com/')
-    assert 'Toolshop' in driver.title
+    assert 'Toolshop' not in driver.title   #这个断言是错的，用例是失败的
 
 #登录成功封装版
 def test_loginsuccess(account, driver):

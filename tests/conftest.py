@@ -1,15 +1,23 @@
 import time
+
+import allure
 import requests
 import pytest
 from selenium import webdriver
 from selenium.webdriver.chrome.service import Service
 from webdriver_manager.chrome import ChromeDriverManager
+import os
 
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SCREENSHOT_DIR = os.path.join(BASE_DIR, 'screenshots')
 
 @pytest.fixture
-def driver():
+def driver(request):
     driver = webdriver.Chrome(service=Service(ChromeDriverManager().install()))
     yield driver
+    if hasattr(request.node, "rep_call") and request.node.rep_call.failed:
+        driver.save_screenshot(os.path.join(SCREENSHOT_DIR, f"{request.node.name}{int(time.time()*1000)}.png"))
+        allure.attach.file(os.path.join(SCREENSHOT_DIR, f"{request.node.name}{int(time.time()*1000)}.png"), name="failure_screenshot", attachment_type=allure.attachment_type.PNG)
     driver.quit()
 
 
@@ -41,3 +49,12 @@ def account():
     assert response.status_code == 201, response.text
     creds = {'email':email, 'password':password}
     return creds
+
+
+@pytest.hookimpl(hookwrapper=True)  # 包装模式，用来包装pytest_runtest_makereport函数
+def pytest_runtest_makereport(item, call):
+    outcome = yield #交出控制权，等pytest生成报告后把结果拿回来
+    rep = outcome.get_result()  #取出报告对象，里面有outcome（pass/failed）、when等字段
+    # if rep.when == 'call':  # 如果pytest的报告对象的when字段为call，说明是测试用例执行阶段
+    #     print(f'{item.name}->{rep.outcome}')  # 打印测试用例名称和结果
+    setattr(item, "rep_" + rep.when, rep)
