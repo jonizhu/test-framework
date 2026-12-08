@@ -16,8 +16,9 @@ def driver(request):
     driver = webdriver.Chrome(service=Service(ChromeDriverManager().install()))
     yield driver
     if hasattr(request.node, "rep_call") and request.node.rep_call.failed:
-        driver.save_screenshot(os.path.join(SCREENSHOT_DIR, f"{request.node.name}{int(time.time()*1000)}.png"))
-        allure.attach.file(os.path.join(SCREENSHOT_DIR, f"{request.node.name}{int(time.time()*1000)}.png"), name="failure_screenshot", attachment_type=allure.attachment_type.PNG)
+        shot_path = os.path.join(SCREENSHOT_DIR, f"{request.node.name}{int(time.time()*1000)}.png")
+        driver.save_screenshot(shot_path)
+        allure.attach.file(shot_path, name="失败截图", attachment_type=allure.attachment_type.PNG)
     driver.quit()
 
 
