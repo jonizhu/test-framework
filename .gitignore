@@ -6,7 +6,7 @@ __pycache__/
 .pytest_cache/
 
 # allure 生成物
-allure-results/
+allure_results/
 report/
 
 # IDE
@@ -20,3 +20,6 @@ notes/
 
 #执行用例失败截图
 screenshots/
+
+#日志
+logs/

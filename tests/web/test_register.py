@@ -2,10 +2,11 @@ from selenium.webdriver.support.wait import WebDriverWait
 from selenium.webdriver.common.by import By
 from pages.register_page import RegisterPage
 from selenium.webdriver.support import expected_conditions as EC
+from config.settings import WEB_BASE_URL
 
 def test_register(driver):
     registerpage = RegisterPage(driver)
-    registerpage.open('https://practicesoftwaretesting.com/auth/register')
+    registerpage.open(f'{WEB_BASE_URL}auth/register')
     # 等第一个输入框出现，说明页面加载好了
     WebDriverWait(driver, 10).until(
         EC.visibility_of_element_located((By.CSS_SELECTOR, '#first_name'))
@@ -23,12 +24,12 @@ def test_register(driver):
     registerpage.input_email('jonizhu67@gmail.com')
     registerpage.input_password('v9T#mQ2!zR4')
     registerpage.click_register()
-    WebDriverWait(driver,10).until(lambda driver: driver.current_url!='https://practicesoftwaretesting.com/auth/register')
-    assert driver.current_url == 'https://practicesoftwaretesting.com/auth/login'
+    WebDriverWait(driver,10).until(lambda driver: driver.current_url!=f'{WEB_BASE_URL}auth/register')
+    assert driver.current_url == f'{WEB_BASE_URL}auth/login'
 
 def test_registerfailed(driver):
     registerpage = RegisterPage(driver)
-    registerpage.open('https://practicesoftwaretesting.com/auth/register')
+    registerpage.open(f'{WEB_BASE_URL}auth/register')
     # 等第一个输入框出现，说明页面加载好了
     WebDriverWait(driver, 10).until(
         EC.visibility_of_element_located((By.CSS_SELECTOR, '#first_name'))
@@ -46,5 +47,5 @@ def test_registerfailed(driver):
     registerpage.input_email('jonizhu67@gmail.com')
     registerpage.input_password('v9T#mQ2!zR4')
     registerpage.click_register()
-    WebDriverWait(driver,10).until(lambda driver: driver.current_url=='https://practicesoftwaretesting.com/auth/register')
-    assert driver.current_url == 'https://practicesoftwaretesting.com/auth/register'
+    WebDriverWait(driver,10).until(lambda driver: driver.current_url==f'{WEB_BASE_URL}auth/register')
+    assert driver.current_url == f'{WEB_BASE_URL}auth/register'

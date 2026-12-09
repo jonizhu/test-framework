@@ -7,14 +7,11 @@ from selenium import webdriver
 from selenium.webdriver.chrome.service import Service
 from webdriver_manager.chrome import ChromeDriverManager
 import os
+from config.settings import SCREENSHOT_DIR, API_BASE_URL
 
 
 #屏蔽日志WDM噪音
 logging.getLogger('WDM').setLevel(logging.WARNING)
-
-#为截图设置绝对路径
-BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SCREENSHOT_DIR = os.path.join(BASE_DIR, 'screenshots')
 
 logger = logging.getLogger('case')
 
@@ -52,7 +49,7 @@ def account():
         "email": email
     }
     response = requests.post(
-        url='https://api.practicesoftwaretesting.com/users/register',
+        url=f'{API_BASE_URL}users/register',
         json=payload
     )
     assert response.status_code == 201, response.text

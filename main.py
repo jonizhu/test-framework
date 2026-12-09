@@ -4,7 +4,6 @@
 # 用法：在项目根目录执行  python main.py
 # 流程：跑用例 → 产出原始结果 → 生成 HTML 报告 → 把结果码交给系统
 # ============================================================
-import os
 import socket
 import subprocess   #标准库：启动外部程序，这里用来调 allure 命令
 import sys      #标准库：设置退出码，让上层（CI）知道这次成没成功
@@ -14,11 +13,8 @@ import functools
 import http.server
 import webbrowser
 import pytest   #第三方库：提供 pytest.main()，在代码里跑用例
+from config.settings import ALLURE_BIN, ALLURE_RESULTS_DIR, ALLURE_REPORT_DIR
 
-# 用绝对路径，避免在不同目录运行时找不到文件
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-Result_DIR = os.path.join(BASE_DIR, 'allure-results')  # 原始结果：pytest 写进去，allure 从这里读
-Report_DIR = os.path.join(BASE_DIR, 'report')
 PORT = 8888   # 固定端口，和 PyCharm Live Server(63342) 隔离
 
 def _find_free_port(start=PORT):
@@ -39,7 +35,7 @@ def run_test():
         'tests/web/test_login.py',
         '-v',   #每条用例都打印名字和结果
         # '-m', 'negative',
-        f'--alluredir={Result_DIR}',    #把原始结果写成json，存进allure-results
+        f'--alluredir={ALLURE_RESULTS_DIR}',    #把原始结果写成json，存进allure-results
         '--clean-alluredir',    #跑之前先清空，防止上次的旧数据混进这次报告
     ])
 
@@ -47,21 +43,19 @@ def run_test():
 
 def make_repor():
     """生成静态报告，起服务打开浏览器，页面加载完后自动关闭服务"""
-    allure_cmd = r'D:\allure-2.46.2\allure-2.46.2\bin\allure.bat'
-
     # 第一步：生成静态报告（阻塞，等生成完）
     subprocess.run([
-        allure_cmd, 'generate',
-        Result_DIR,
+        ALLURE_BIN, 'generate',
+        ALLURE_RESULTS_DIR,
         '-o',
-        Report_DIR,
+        ALLURE_REPORT_DIR,
         '--clean'
     ], check=True)
 
     # 第二步：起 HTTP 服务（后台线程，根目录锁死在 report）
     #         8888 被占（比如 serve_report.py 还开着）就自动顺延到空闲端口
     port = _find_free_port()
-    handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=Report_DIR)
+    handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=ALLURE_REPORT_DIR)
     httpd = http.server.ThreadingHTTPServer(('127.0.0.1', port), handler)
     t = threading.Thread(target=httpd.serve_forever, daemon=True)
     t.start()

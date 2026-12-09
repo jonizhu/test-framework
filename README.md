@@ -9,6 +9,7 @@
 - **Page Object分层：** `BasePage` 提供通用操作，`LoginPage/RegisterPage` 提供业务语义
 - **生命周期管理：** `conftest.py` 的 driver fixture 用 `yield` 统一创建与关闭浏览器
 - **数据驱动：** `pytest.mark.parametrize` 覆盖多组登录数据
+- **配置分离：** 环境地址、输出目录、Allure 路径集中在 `config/settings.py`，支持环境变量覆盖
 - **报告集成：** Allure 报告，用例执行后自动生成
 - **失败自动截图与日志体系：** 用例失败自动截图并附加至 Allure 报告；操作日志落盘、按用例分隔、敏感字段脱敏
 
@@ -19,14 +20,14 @@
 
 ## 技术栈
 
-| 库| 版本       |
+| 库 | 版本 |
 |---|---|
-| Python | 3.14.10|
-| pytest | 9.2.0|
-| selenium | 4.54.0|
-| allure-pytest | 2.16.2|
-| webdriver-manager | 4.1.2|
-| requests | 2.34.2|
+| Python | 3.14.10 |
+| pytest | 9.2.0 |
+| selenium | 4.54.0 |
+| allure-pytest | 2.16.2 |
+| webdriver-manager | 4.1.2 |
+| requests | 2.34.2 |
 
 ## 目录结构
 
@@ -43,7 +44,9 @@ test_framework/
 │   │   └── test_register.py
 │   └── api/
 │       └── test_login_api.py
-├── allure-results/          # Allure 原始结果（生成物）
+├── config/
+│   └── settings.py          # 环境地址、输出目录、工具路径
+├── allure_results/          # Allure 原始结果（生成物）
 ├── logs/                    # 运行日志（生成物）
 ├── report/                  # Allure HTML 报告（生成物）
 ├── screenshots/             # 失败截图（生成物）
@@ -57,46 +60,58 @@ test_framework/
 
 ## 环境准备
 
-```
+```powershell
 pip install -r requirements.txt
 ```
 
 ## 运行方式
 
-- 一键执行（跑用例+生成报告+浏览器自动打开报告）：
-```
+一键执行（跑用例 + 生成报告 + 浏览器自动打开报告）：
+
+```powershell
 python main.py
 ```
 
-- 只跑某一个文件：
+全量执行：
+
+```powershell
+python -m pytest tests -v
 ```
+
+只跑某个文件：
+
+```powershell
 python -m pytest tests/web/test_login.py -v
 ```
 
 ## 查看报告
 
-报告生成在 report/ 目录。allure 是单页应用，不能双击 index.html， 需要通过 HTTP 服务访问：
-```
+报告生成在 `report/` 目录。Allure 是单页应用，不能直接双击 `index.html`，需要通过 HTTP 服务访问：
+
+```powershell
 python serve_report.py
 ```
 
 ## 查看日志
 
-- 日志位置：logs/pytest.log
+- 日志位置：`logs/pytest.log`
 - 每次运行覆盖上一次
-- 密码等敏感字段以 *** 形式输出
+- 日志按用例分隔，便于定位
+- 密码等敏感字段以 `***` 形式输出
+- 日志路径由 `pytest.ini` 的 `log_file` 控制，需与 `config/settings.py` 的 `LOG_FILE` 保持一致
 
 ## 已覆盖场景
 
 | 模块 | 用例数 | 说明 |
 |---|---|---|
 | Web 登录 | 6 | 正向：登录成功跳转并校验用户名显示<br/>逆向：错误凭证、邮箱必填、密码必填 |
-| Web 注册 | 2 | 注册流程校验 |
+| Web 注册 | 2 | 注册成功跳转、必填校验 |
 | 接口 | 1 | 技术验证示例 |
 
 ## 待办
 
-- [ ] 配置分离：base_url、测试账号、Allure 路径抽取到配置文件
+- [ ] 测试数据集中管理：登录/注册账号抽取到 fixture 或数据文件
 - [ ] 参数化用例增加 id，避免密码出现在用例名与报告中
 - [ ] 接口自动化：替换示例接口为真实业务接口
+- [ ] 统一等待机制：用显式等待替代 `implicitly_wait`
 - [ ] CI 定时执行

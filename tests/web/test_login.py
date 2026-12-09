@@ -1,15 +1,16 @@
 import pytest
 from pages.login_page import LoginPage
+from config.settings import WEB_BASE_URL
 
 
 def test_sele(driver):
-    driver.get('https://practicesoftwaretesting.com/')
-    assert 'Toolshop' not in driver.title   #这个断言是错的，用例是失败的
+    driver.get(WEB_BASE_URL)
+    assert 'Toolshop' in driver.title
 
 #登录成功封装版
 def test_loginsuccess(account, driver):
     loginpage = LoginPage(driver)
-    loginpage.open("https://practicesoftwaretesting.com/account")
+    loginpage.open(f"{WEB_BASE_URL}account")
     driver.implicitly_wait(10)  #隐式等待，最多等10s  之后所有 find_element 操作，如果元素没立刻找到，最多等 10 秒，找到了就马上继续。
     loginpage.send_email(account['email'])
     loginpage.send_pass(account['password'])
@@ -25,7 +26,7 @@ def test_loginsuccess(account, driver):
 ])
 def test_loginfailed(email, password, driver):
     loginpage = LoginPage(driver)
-    loginpage.open("https://practicesoftwaretesting.com/account")
+    loginpage.open(f"{WEB_BASE_URL}account")
     driver.implicitly_wait(10)
     loginpage.send_email(email)
     loginpage.send_pass(password)
@@ -36,7 +37,7 @@ def test_loginfailed(email, password, driver):
 @pytest.mark.negative
 def test_sele_assert_emailnull(driver):
     loginpage = LoginPage(driver)
-    loginpage.open("https://practicesoftwaretesting.com/account")
+    loginpage.open(f"{WEB_BASE_URL}account")
     driver.implicitly_wait(10)
     loginpage.send_email("")
     loginpage.send_pass('v9T#mQ2!zR4')
@@ -47,7 +48,7 @@ def test_sele_assert_emailnull(driver):
 @pytest.mark.negative
 def test_sele_assert_passnull(driver):
     loginpage = LoginPage(driver)
-    loginpage.open("https://practicesoftwaretesting.com/account")
+    loginpage.open(f"{WEB_BASE_URL}account")
     driver.implicitly_wait(10)
     loginpage.send_email("jonizhu66@gmail.com")
     loginpage.send_pass('')
