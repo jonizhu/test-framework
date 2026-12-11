@@ -8,6 +8,7 @@ from selenium.webdriver.chrome.service import Service
 from webdriver_manager.chrome import ChromeDriverManager
 import os
 from config.settings import SCREENSHOT_DIR, API_BASE_URL
+from data.test_data import API_REGISTER
 
 
 #屏蔽日志WDM噪音
@@ -26,34 +27,18 @@ def driver(request):
         allure.attach.file(shot_path, name="失败截图", attachment_type=allure.attachment_type.PNG)
     driver.quit()
 
-
+#为用例执行提供有效账号:用 session 级是因为造数成本高；返回密码是为了让用例能完成登录
 @pytest.fixture(scope="session")
 def account():
     timestr = int(time.time()*1000)
     email = f"john{timestr}@doe.example"
-    password = 'Xq7$Lm2#Rt9'
-    payload = {
-        "first_name": "Joni",
-        "last_name": "Zhu",
-        "address": {
-            "street": "Street 1",
-            "house_number": "12",
-            "city": "City",
-            "state": "State",
-            "country": "Country",
-            "postal_code": "1234AA"
-        },
-        "phone": "0987654321",
-        "dob": "1970-01-01",
-        "password": password,
-        "email": email
-    }
+    payload = {**API_REGISTER, 'email': email}
     response = requests.post(
         url=f'{API_BASE_URL}users/register',
         json=payload
     )
     assert response.status_code == 201, response.text
-    creds = {'email':email, 'password':password}
+    creds = {'email':email, 'password':API_REGISTER['password']}    #密码必须与注册时同源，否则注册用 A 密码、登录用 B 密码必然失败
     return creds
 
 
@@ -62,9 +47,9 @@ def pytest_runtest_makereport(item, call):
     outcome = yield #交出控制权，等pytest生成报告后把结果拿回来
     rep = outcome.get_result()  #取出报告对象，里面有outcome（pass/failed）、when等字段
     if rep.when == 'call':  # 如果pytest的报告对象的when字段为call，说明是测试用例执行阶段
-        logger.info(f"{'='*20}结束{item.originalname}:{rep.outcome.upper()}{'='*20}")
+        logger.info(f"{'='*20}结束{item.name}:{rep.outcome.upper()}{'='*20}")
     setattr(item, "rep_" + rep.when, rep)
 
+#此处直接用完整 nodeid，前提是所有参数化都提供了 ids，否则原始参数值会进日志
 def pytest_runtest_logstart(nodeid, location):
-    case_id = nodeid.split("[")[0]
-    logger.info(f"{'='*20}开始{case_id}{'='*20}")
+    logger.info(f"{'='*20}开始{nodeid}{'='*20}")

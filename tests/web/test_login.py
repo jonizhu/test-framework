@@ -1,7 +1,8 @@
 import pytest
 from pages.login_page import LoginPage
 from config.settings import WEB_BASE_URL
-
+from data.test_data import WRONG_PASSWORDS
+from data.test_data import FAKE_EMAIL
 
 def test_sele(driver):
     driver.get(WEB_BASE_URL)
@@ -19,17 +20,14 @@ def test_loginsuccess(account, driver):
     loginpage.wait_for_loginsuccess()
     assert loginpage.get_username_text() == 'Joni Zhu'
 
-#登录失败封装版
-@pytest.mark.parametrize("email,password", [
-    ("jonizhu66@gmail.com","v9T#mQ2!zR41"),
-    ("jonizhu68@gmail.com","v9T#mQ2!zR4")
-])
-def test_loginfailed(email, password, driver):
+#账号由 fixture 现场注册，不依赖环境存量数据；用错密码验证失败分支
+@pytest.mark.parametrize("wrong_password",WRONG_PASSWORDS.values(),ids=WRONG_PASSWORDS.keys())
+def test_loginfailed(wrong_password, driver,account):
     loginpage = LoginPage(driver)
     loginpage.open(f"{WEB_BASE_URL}account")
     driver.implicitly_wait(10)
-    loginpage.send_email(email)
-    loginpage.send_pass(password)
+    loginpage.send_email(account['email'])
+    loginpage.send_pass(wrong_password)
     loginpage.login()
     loginpage.wait_for_loginfail()
     assert loginpage.geterrormsg() == 'Invalid email or password'
@@ -40,7 +38,7 @@ def test_sele_assert_emailnull(driver):
     loginpage.open(f"{WEB_BASE_URL}account")
     driver.implicitly_wait(10)
     loginpage.send_email("")
-    loginpage.send_pass('v9T#mQ2!zR4')
+    loginpage.send_pass(list(WRONG_PASSWORDS.values())[0])
     loginpage.login()
     loginpage.wait_for_loginemailnull()
     assert loginpage.get_email_error_text() == 'Email is required'
@@ -50,7 +48,7 @@ def test_sele_assert_passnull(driver):
     loginpage = LoginPage(driver)
     loginpage.open(f"{WEB_BASE_URL}account")
     driver.implicitly_wait(10)
-    loginpage.send_email("jonizhu66@gmail.com")
+    loginpage.send_email(FAKE_EMAIL)
     loginpage.send_pass('')
     loginpage.login()
     loginpage.wait_for_loginpassnull()

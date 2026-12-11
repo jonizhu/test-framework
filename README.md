@@ -9,6 +9,8 @@
 - **Page Object分层：** `BasePage` 提供通用操作，`LoginPage/RegisterPage` 提供业务语义
 - **生命周期管理：** `conftest.py` 的 driver fixture 用 `yield` 统一创建与关闭浏览器
 - **数据驱动：** `pytest.mark.parametrize` 覆盖多组登录数据
+- **测试数据分离：** `data/test_data.py` 集中管理接口造数模板、UI 表单与错误凭据，参数化 ID 与数据同处维护
+- **用例自给自足：** 依赖登录态的用例由 fixture 现场造数，不依赖环境存量账号
 - **配置分离：** 环境地址、输出目录、Allure 路径集中在 `config/settings.py`，支持环境变量覆盖
 - **报告集成：** Allure 报告，用例执行后自动生成
 - **失败自动截图与日志体系：** 用例失败自动截图并附加至 Allure 报告；操作日志落盘、按用例分隔、敏感字段脱敏
@@ -46,6 +48,8 @@ test_framework/
 │       └── test_login_api.py
 ├── config/
 │   └── settings.py          # 环境地址、输出目录、工具路径
+├── data/
+│   └── test_data.py         # 测试数据：接口造数模板、UI 表单、错误凭据
 ├── allure_results/          # Allure 原始结果（生成物）
 ├── logs/                    # 运行日志（生成物）
 ├── report/                  # Allure HTML 报告（生成物）
@@ -110,8 +114,7 @@ python serve_report.py
 
 ## 待办
 
-- [ ] 测试数据集中管理：登录/注册账号抽取到 fixture 或数据文件
-- [ ] 参数化用例增加 id，避免密码出现在用例名与报告中
-- [ ] 接口自动化：替换示例接口为真实业务接口
 - [ ] 统一等待机制：用显式等待替代 `implicitly_wait`
+- [ ] 报告增强：Allure 标签、步骤与优先级
+- [ ] 接口自动化：替换示例接口为真实业务接口
 - [ ] CI 定时执行

@@ -3,6 +3,7 @@ from selenium.webdriver.common.by import By
 from pages.register_page import RegisterPage
 from selenium.webdriver.support import expected_conditions as EC
 from config.settings import WEB_BASE_URL
+from data.test_data import build_register_user
 
 def test_register(driver):
     registerpage = RegisterPage(driver)
@@ -11,18 +12,20 @@ def test_register(driver):
     WebDriverWait(driver, 10).until(
         EC.visibility_of_element_located((By.CSS_SELECTOR, '#first_name'))
     )
-    registerpage.input_firstname('Joni')
-    registerpage.input_lastname('Zhu')
-    registerpage.input_date_birth('1994-04-15')
-    registerpage.input_country('Armenia')
-    registerpage.input_postal_code('234')
-    registerpage.input_house_num('11')
-    registerpage.input_street('Marshall Springs')
-    registerpage.input_city('Prosaccobury')
-    registerpage.input_state('Missouri')
-    registerpage.input_phone('18989098789')
-    registerpage.input_email('jonizhu67@gmail.com')
-    registerpage.input_password('v9T#mQ2!zR4')
+    #每次调用生成新的唯一邮箱，保证用例可重复执行
+    user = build_register_user()
+    registerpage.input_firstname(user['first_name'])
+    registerpage.input_lastname(user['last_name'])
+    registerpage.input_date_birth(user['dob'])
+    registerpage.input_country(user['country'])
+    registerpage.input_postal_code(user['postal_code'])
+    registerpage.input_house_num(user['house_number'])
+    registerpage.input_street(user['street'])
+    registerpage.input_city(user['city'])
+    registerpage.input_state(user['state'])
+    registerpage.input_phone(user['phone'])
+    registerpage.input_email(user['email'])
+    registerpage.input_password(user['password'])
     registerpage.click_register()
     WebDriverWait(driver,10).until(lambda driver: driver.current_url!=f'{WEB_BASE_URL}auth/register')
     assert driver.current_url == f'{WEB_BASE_URL}auth/login'
@@ -34,18 +37,19 @@ def test_registerfailed(driver):
     WebDriverWait(driver, 10).until(
         EC.visibility_of_element_located((By.CSS_SELECTOR, '#first_name'))
     )
-    registerpage.input_firstname('Joni')
+    user = build_register_user()
+    registerpage.input_firstname(user['first_name'])
     registerpage.input_lastname('')
-    registerpage.input_date_birth('1994-04-15')
-    registerpage.input_country('Armenia')
-    registerpage.input_postal_code('234')
-    registerpage.input_house_num('11')
-    registerpage.input_street('Marshall Springs')
-    registerpage.input_city('Prosaccobury')
-    registerpage.input_state('Missouri')
-    registerpage.input_phone('18989098789')
-    registerpage.input_email('jonizhu67@gmail.com')
-    registerpage.input_password('v9T#mQ2!zR4')
+    registerpage.input_date_birth(user['dob'])
+    registerpage.input_country(user['country'])
+    registerpage.input_postal_code(user['postal_code'])
+    registerpage.input_house_num(user['house_number'])
+    registerpage.input_street(user['street'])
+    registerpage.input_city(user['city'])
+    registerpage.input_state(user['state'])
+    registerpage.input_phone(user['phone'])
+    registerpage.input_email(user['email'])
+    registerpage.input_password(user['password'])
     registerpage.click_register()
     WebDriverWait(driver,10).until(lambda driver: driver.current_url==f'{WEB_BASE_URL}auth/register')
     assert driver.current_url == f'{WEB_BASE_URL}auth/register'
