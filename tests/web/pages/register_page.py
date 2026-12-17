@@ -1,7 +1,6 @@
 from selenium.webdriver.common.by import By
-
 from pages.base_page import BasePage
-
+from selenium.webdriver.support import expected_conditions as EC
 
 class RegisterPage(BasePage):
     sele_first_name = (By.CSS_SELECTOR, '#first_name')
@@ -56,3 +55,9 @@ class RegisterPage(BasePage):
 
     def click_register(self):
         self.click(self.sele_register)
+
+    def wait_register_success(self):
+        self.wait_until(EC.url_contains('auth/login'))
+
+    def wait_register_fail(self):
+        self.wait_until(EC.url_contains('auth/register'))
