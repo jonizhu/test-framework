@@ -1,24 +1,18 @@
-# test_login_api.py —— API 登录测试（示例）
+import pytest
+from tests.api.apis.user_api import UserAPI
+from data.test_data import WRONG_PASSWORDS
 
-import requests
-
-
-def test_login_success():
+def test_login_success(api_client,account):
     """测试登录接口：用正确的账号密码，应该返回成功"""
+    user_api = UserAPI(api_client)
+    resp = user_api.login(account['email'],account['password'])
+    assert resp.status_code == 200          # 接口应该返回 200（成功）
+    assert 'access_token' in resp.json()
 
-    # 第1步：准备请求数据（发给接口的入参）
-    payload = {
-        "username": "test_user",
-        "password": "123456"
-    }
-
-    # 第2步：发送请求（调用接口）
-    # 这里用一个免费的公开测试接口，专门给开发者练习用的
-    response = requests.post(
-        "https://httpbin.org/post",
-        data=payload
-    )
-
-    # 第3步：断言（检查结果是否符合预期）
-    assert response.status_code == 200          # 接口应该返回 200（成功）
-    assert "test_user" in response.text         # 返回内容里应该包含我们发的用户名
+@pytest.mark.parametrize("wrong_password",WRONG_PASSWORDS.values(),ids=WRONG_PASSWORDS.keys())
+def test_login_failed(api_client,account,wrong_password):
+    user_api = UserAPI(api_client)
+    resp = user_api.login(account['email'],wrong_password)
+    print(resp.status_code, resp.text)
+    assert resp.status_code == 401
+    assert 'Unauthorized' in resp.text

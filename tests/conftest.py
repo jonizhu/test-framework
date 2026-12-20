@@ -7,8 +7,10 @@ from selenium import webdriver
 from selenium.webdriver.chrome.service import Service
 from webdriver_manager.chrome import ChromeDriverManager
 import os
-from config.settings import SCREENSHOT_DIR, API_BASE_URL
+from config.settings import SCREENSHOT_DIR, API_BASE_URL, TIMEOUT
 from data.test_data import API_REGISTER
+from tests.api.apis.user_api import UserAPI
+from common.api_client import ApiClient
 
 
 #屏蔽日志WDM噪音
@@ -35,11 +37,27 @@ def account():
     payload = {**API_REGISTER, 'email': email}
     response = requests.post(
         url=f'{API_BASE_URL}users/register',
-        json=payload
+        json=payload,
+        timeout=TIMEOUT
     )
     assert response.status_code == 201, response.text
     creds = {'email':email, 'password':API_REGISTER['password']}    #密码必须与注册时同源，否则注册用 A 密码、登录用 B 密码必然失败
     return creds
+
+@pytest.fixture(scope="session")
+def api_client():
+    return ApiClient()
+
+#作用：pytest看到参数名account、api_client，会先自动执行这两个fixture，再把结果传
+# 进来，然后调UserAPI.login登录一次，把access_token返回。用例函数参数写 token 就能拿到它，且整个会话只登录一次。
+@pytest.fixture(scope="session")
+def token(account, api_client):
+    user_api = UserAPI(api_client)
+    response = user_api.login(account['email'], account['password'])
+    assert response.status_code == 200, response.text
+    access_token = response.json()['access_token']
+    api_client.set_token(access_token)
+    return access_token
 
 
 @pytest.hookimpl(hookwrapper=True)  # 包装模式，用来包装pytest_runtest_makereport函数
@@ -53,3 +71,4 @@ def pytest_runtest_makereport(item, call):
 #此处直接用完整 nodeid，前提是所有参数化都提供了 ids，否则原始参数值会进日志
 def pytest_runtest_logstart(nodeid, location):
     logger.info(f"{'='*20}开始{nodeid}{'='*20}")
+

@@ -6,6 +6,9 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WEB_BASE_URL = "https://practicesoftwaretesting.com/"
 API_BASE_URL = "https://api.practicesoftwaretesting.com/"
 
+#接口统一Timeout
+TIMEOUT = 10
+
 #输出目录
 ALLURE_RESULTS_DIR = os.path.join(BASE_DIR, "allure-results")
 ALLURE_REPORT_DIR = os.path.join(BASE_DIR, "report")
