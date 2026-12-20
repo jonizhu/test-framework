@@ -2,19 +2,7 @@ import logging
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 
-logger = logging.getLogger(__name__)
-logger.setLevel(logging.INFO)
-
-#创建控制台处理器
-console_handler = logging.StreamHandler()
-console_handler.setLevel(logging.INFO)
-
-#设置日志格式
-formatter = logging.Formatter('%(asctime)s - %(name)s - %(levelname)s - %(message)s')
-console_handler.setFormatter(formatter)
-
-#把处理器加到handler
-logger.addHandler(console_handler)
+logger = logging.getLogger('web')
 
 class BasePage:
 

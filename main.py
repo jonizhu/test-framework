@@ -33,6 +33,7 @@ def run_test():
     """跑测试，返回 pytest 的退出码（0=全通过 1=有失败 2=中断 5=没收集到用例）"""
     code = pytest.main([
         'tests/web/test_login.py',
+        'tests/api/test_productcar.py',
         '-v',   #每条用例都打印名字和结果
         # '-m', 'negative',
         f'--alluredir={ALLURE_RESULTS_DIR}',    #把原始结果写成json，存进allure-results

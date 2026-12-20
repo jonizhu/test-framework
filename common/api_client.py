@@ -5,19 +5,7 @@ import requests
 from config.settings import API_BASE_URL, TIMEOUT
 import logging
 
-logger = logging.getLogger(__name__)
-logger.setLevel(logging.INFO)
-
-#创建控制台处理器
-console_handler = logging.StreamHandler()
-console_handler.setLevel(logging.INFO)
-
-#设置日志格式
-formatter = logging.Formatter('%(asctime)s - %(name)s - %(levelname)s - %(message)s')
-console_handler.setFormatter(formatter)
-
-#把处理器加到handler
-logger.addHandler(console_handler)
+logger = logging.getLogger('api')
 
 class ApiClient:
     """底层请求封装：统一 base_url、超时、会话，返回 response 对象; path不能以/开头"""

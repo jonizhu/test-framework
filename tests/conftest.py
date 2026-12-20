@@ -5,7 +5,7 @@ import requests
 import pytest
 from selenium import webdriver
 from selenium.webdriver.chrome.service import Service
-from webdriver_manager.chrome import ChromeDriverManager
+from common.driver_setup import get_chromedriver_path
 import os
 from config.settings import SCREENSHOT_DIR, API_BASE_URL, TIMEOUT
 from data.test_data import API_REGISTER
@@ -15,12 +15,15 @@ from common.api_client import ApiClient
 
 #屏蔽日志WDM噪音
 logging.getLogger('WDM').setLevel(logging.WARNING)
-
 logger = logging.getLogger('case')
 
 @pytest.fixture
 def driver(request):
-    driver = webdriver.Chrome(service=Service(ChromeDriverManager().install()))
+    driver_path = get_chromedriver_path()
+    if driver_path:
+        driver = webdriver.Chrome(service=Service(driver_path))
+    else:
+        driver = webdriver.Chrome()  # 兜底：Selenium Manager
     yield driver
     if hasattr(request.node, "rep_call") and request.node.rep_call.failed:
         os.makedirs(SCREENSHOT_DIR, exist_ok=True)
